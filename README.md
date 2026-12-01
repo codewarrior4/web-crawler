@@ -87,10 +87,18 @@ Run logs and page metadata are retained for 30 days by default; records not seen
 
 ## Tests and checks
 
+On a fresh checkout, use the same PHP 8.4 and Node.js 24 versions as CI. The test suite uses in-memory SQLite, so enable PHP's `pdo_sqlite` extension.
+
 ```sh
-composer test
+composer install --prefer-dist --no-interaction
+# Preserve the key when reusing an existing .env file.
+if [ ! -f .env ]; then
+    cp .env.example .env
+    php artisan key:generate --no-interaction
+fi
 npm ci --ignore-scripts
 npm run build
+composer test
 composer validate --strict --no-check-publish
 composer audit
 npm audit --audit-level=high
